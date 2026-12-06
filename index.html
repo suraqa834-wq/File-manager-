@@ -24,8 +24,8 @@
     <div class="max-w-sm w-full card rounded-2xl p-6 text-center space-y-4 border-amber-500/40">
       <div class="text-4xl">🔒</div>
       <h2 id="lockTitle" class="text-xl font-extrabold text-amber-400">System Locked</h2>
-      <p id="lockDesc" class="text-xs text-slate-300">Time khatam ho gaya ya lock laga hai. Password 03231224080 dalein.</p>
-      <input type="password" id="lockPassInput" onkeydown="if(event.key==='Enter') unlockSystem()" placeholder="Password (03231224080)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-center text-sm" />
+      <p id="lockDesc" class="text-xs text-slate-300" data-t="lockMsg">Time khatam ho gaya ya lock laga hai. Admin password dalein.</p>
+      <input type="password" id="lockPassInput" onkeydown="if(event.key==='Enter') unlockSystem()" placeholder="•••••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-center text-sm" />
       <button type="button" onclick="unlockSystem()" class="w-full py-2.5 rounded-xl gold font-bold text-sm" data-t="unlockBtn">Unlock Karein</button>
       <p id="lockErr" class="text-xs text-rose-400 hidden"></p>
     </div>
@@ -41,7 +41,7 @@
 
       <div id="adminLoginBox" class="space-y-3">
         <label class="block text-xs text-slate-300" data-t="enterPass">Admin Password:</label>
-        <input type="password" id="adminPassInput" onkeydown="if(event.key==='Enter') checkAdminLogin()" placeholder="03231224080" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+        <input type="password" id="adminPassInput" onkeydown="if(event.key==='Enter') checkAdminLogin()" placeholder="•••••••••••" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
         <button type="button" onclick="checkAdminLogin()" class="w-full py-2.5 rounded-xl gold font-bold text-sm" data-t="openAdminBtn">Admin Kholein</button>
         <p id="adminErr" class="text-xs text-rose-400 hidden"></p>
       </div>
@@ -195,9 +195,9 @@
       <form id="dealForm" onsubmit="saveDeal(event)" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-3">
         <input type="hidden" id="fId" />
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <input type="text" id="fClient" required placeholder="Client Name / نام" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
-          <input type="text" id="fPhone" placeholder="Mobile / فون" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
-          <input type="text" id="fVehicle" required placeholder="Vehicle / Gaari No." class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <input type="text" id="fClient" required placeholder="Client Name" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <input type="text" id="fPhone" placeholder="Mobile" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <input type="text" id="fVehicle" required placeholder="Vehicle No." class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
           <input type="date" id="fDate" required class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -219,7 +219,7 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <input type="text" id="fNote" placeholder="File notes / detail..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <input type="text" id="fNote" placeholder="Notes..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
           <div class="text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800">
             <span class="text-slate-400" data-t="baqiLbl">Baqi:</span> <strong id="fBaqiPreview" class="text-rose-400">Rs 0</strong>
           </div>
@@ -230,7 +230,7 @@
             <!-- SEARCH, CALENDAR & TABLE -->
       <div class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <input type="text" id="qSearch" oninput="renderTable()" placeholder="Search Client / Vehicle..." class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+          <input type="text" id="qSearch" oninput="renderTable()" placeholder="Search..." class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
           <input type="date" id="qDate" onchange="renderTable()" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
           <div class="flex gap-2">
             <select id="qStatus" onchange="renderTable()" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm">
@@ -278,16 +278,11 @@
 
   <script>
     const PASS = "03231224080";
-    const KEYS = { deals: "vip_pos_deals_fast", exp: "vip_pos_exp_fast", lock: "vip_pos_lock_fast", lang: "vip_pos_lang_fast" };
+    const KEYS = { deals: "vip_pos_deals_clean", exp: "vip_pos_exp_clean", lock: "vip_pos_lock_clean", lang: "vip_pos_lang_clean" };
     const today = new Date().toISOString().slice(0, 10);
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
 
-    const seed = [
-      { id: 1, cat: "car", date: today, client: "Kamran", phone: "0300-1112233", veh: "KHI-4412 Civic", total: 45000, rec: 25000, comm: 5000, pay: 8000, note: "File jama hai" },
-      { id: 2, cat: "tax", date: today, client: "Bilal", phone: "0321-4445566", veh: "AFR-2024 Corolla", total: 18000, rec: 18000, comm: 3000, pay: 0, note: "Token clear" },
-      { id: 3, cat: "heavy", date: yesterday, client: "Haji Kareem", phone: "0333-7778899", veh: "TKA-889 Hino", total: 85000, rec: 50000, comm: 12000, pay: 15000, note: "Permit file" },
-      { id: 4, cat: "bike", date: today, client: "Zain", phone: "0312-9990011", veh: "KMN-1102 CD70", total: 8500, rec: 5000, comm: 1500, pay: 1000, note: "Transfer baqi" }
-    ];
+    // Default records removed for a clean start
+    const seed = [];
 
     const TEXT = {
       roman: {
@@ -301,7 +296,8 @@
         hDate: "Date", hClient: "Client & Vehicle", hTotal: "Total", hRec: "Aaye", hRem: "Nahi Aaye", hExtra: "Dena / Comm", hAct: "Action",
         adminTitle: "👑 VIP Admin Panel", enterPass: "Admin Password:", openAdminBtn: "Admin Kholein", remTime: "Baqi Time:",
         reset24Btn: "↻ Reset Clock (24h)", plus1m: "+1 Mahina (30d)", plus2m: "+2 Mahine (60d)",
-        fullLock: "🛑 Full Lock", subLock: "⏳ Sub Lock", unlockNow: "🔓 Unlock", unlockBtn: "Unlock Karein"
+        fullLock: "🛑 Full Lock", subLock: "⏳ Sub Lock", unlockNow: "🔓 Unlock", unlockBtn: "Unlock Karein",
+        lockMsg: "Time khatam ho gaya ya lock laga hai. Admin password dalein."
       },
       urdu: {
         appName: "وی آئی پی وہیکل فائل پی او ایس", appSub: "کار، ٹیکس، ہیوی وہیکل اور بائیک فائلیں", clockLbl: "گھڑی:", adminBtn: "👑 ایڈمن",
@@ -314,7 +310,8 @@
         hDate: "تاریخ", hClient: "کلائنٹ اور گاڑی", hTotal: "کل", hRec: "آئے", hRem: "نہیں آئے", hExtra: "دینا / کمیشن", hAct: "ایکشن",
         adminTitle: "👑 وی آئی پی ایڈمن پینل", enterPass: "ایڈمن پاس ورڈ:", openAdminBtn: "ایڈمن کھولیں", remTime: "باقی ٹائم:",
         reset24Btn: "↻ کلاک ری سیٹ (24گھنٹے)", plus1m: "+1 مہینہ (30دن)", plus2m: "+2 مہینے (60دن)",
-        fullLock: "🛑 فل لاک", subLock: "⏳ سب لاک", unlockNow: "🔓 ان لاک", unlockBtn: "ان لاک کریں"
+        fullLock: "🛑 فل لاک", subLock: "⏳ سب لاک", unlockNow: "🔓 ان لاک", unlockBtn: "ان لاک کریں",
+        lockMsg: "ٹائم ختم ہو گیا یا لاک لگا ہے۔ ایڈمن پاس ورڈ درج کریں۔"
       }
     };
 
@@ -376,7 +373,7 @@
         adminPanelBody.classList.remove("hidden");
         tickClock();
       } else {
-        adminErr.textContent = "Ghalat Password! (03231224080)";
+        adminErr.textContent = lang === "urdu" ? "غلط پاس ورڈ!" : "Ghalat Password!";
         adminErr.classList.remove("hidden");
       }
     }
@@ -390,7 +387,7 @@
         lockErr.classList.add("hidden");
         tickClock();
       } else {
-        lockErr.textContent = "Ghalat Password!";
+        lockErr.textContent = lang === "urdu" ? "غلط پاس ورڈ!" : "Ghalat Password!";
         lockErr.classList.remove("hidden");
       }
     }
@@ -579,5 +576,4 @@
     setInterval(tickClock, 1000);
   </script>
 </body>
-  </html>
-  
+</html>
