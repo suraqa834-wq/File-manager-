@@ -11,7 +11,7 @@
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #0b1120;
+      background: radial-gradient(circle at top, #131c31 0%, #070b14 70%);
       color: #f8fafc;
     }
     html[dir="rtl"] body {
@@ -19,12 +19,19 @@
       line-height: 1.9;
     }
     .glass-card {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(51, 65, 85, 0.7);
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(71, 85, 105, 0.45);
     }
     .gold-gradient {
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .portal-enter {
+      animation: popIn 0.22s ease-out forwards;
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
@@ -47,8 +54,8 @@
       <h2 id="lockTitle" class="text-2xl font-extrabold text-amber-400 mb-2">System Locked</h2>
       <p id="lockMessage" class="text-slate-300 text-sm mb-6">Subscription time khatam ho gaya hai ya Admin ne system lock kiya hai. Unlock karne ke liye Admin password dalein.</p>
       <div class="space-y-3">
-        <input type="password" id="lockUnlockInput" placeholder="Admin Password (1-9)" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-lg tracking-widest focus:outline-none focus:border-amber-500" />
-        <button onclick="attemptUnlock()" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-bold text-base shadow-lg hover:opacity-95 transition">
+        <input type="password" id="lockUnlockInput" placeholder="Admin Password (03231224080)" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-base tracking-wider focus:outline-none focus:border-amber-500" />
+        <button type="button" onclick="attemptUnlock()" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-bold text-base shadow-lg hover:opacity-95 transition">
           <span data-i18n="unlockBtn">System Unlock Karein</span>
         </button>
         <p id="lockError" class="text-rose-400 text-xs hidden"></p>
@@ -64,23 +71,23 @@
           <span class="text-2xl">👑</span>
           <div>
             <h3 class="text-xl font-bold text-amber-400" data-i18n="adminPanelTitle">VIP Admin Control Panel</h3>
-            <p class="text-xs text-slate-400" data-i18n="adminPanelSub">Subscription Timer, Extension & Security Locks</p>
+            <p class="text-xs text-slate-400" data-i18n="adminPanelSub">Subscription Timer, Extension & Lock / Unlock Controls</p>
           </div>
         </div>
-        <button onclick="closeAdminModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">✕</button>
+        <button type="button" onclick="closeAdminModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">✕</button>
       </div>
 
       <!-- Auth Box -->
       <div id="adminAuthSection" class="space-y-4">
-        <label class="block text-sm text-slate-300" data-i18n="enterAdminPass">Admin Password Darj Karein (1 till 9):</label>
-        <input type="password" id="adminPassInput" placeholder="•••••••••" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-amber-500" />
-        <button onclick="verifyAdminPass()" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-bold hover:opacity-95 transition" data-i18n="loginAdminBtn">
+        <label class="block text-sm text-slate-300" data-i18n="enterAdminPass">Admin Password Darj Karein:</label>
+        <input type="password" id="adminPassInput" onkeydown="if(event.key==='Enter') verifyAdminPass()" placeholder="Admin Password..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-amber-500" />
+        <button type="button" onclick="verifyAdminPass()" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-bold hover:opacity-95 transition" data-i18n="loginAdminBtn">
           Admin Panel Kholein
         </button>
         <p id="adminAuthError" class="text-rose-400 text-xs hidden"></p>
       </div>
 
-      <!-- Admin Controls (Hidden until authenticated) -->
+      <!-- Admin Controls -->
       <div id="adminControlsSection" class="hidden space-y-6">
         <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -90,46 +97,46 @@
           <span id="adminStatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">ACTIVE</span>
         </div>
 
-        <!-- Add Time Options -->
         <div>
           <p class="text-sm font-semibold text-slate-200 mb-3" data-i18n="extendSubLabel">Subscription Time Barhayein:</p>
           <div class="grid grid-cols-3 gap-3">
-            <button onclick="extendTime(24)" class="p-3 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-center transition">
+            <button type="button" onclick="extendTime(24)" class="p-3 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-center transition">
               <div class="text-lg font-bold text-amber-400">+24 Hrs</div>
               <div class="text-xs text-slate-400" data-i18n="add24h">1 Din</div>
             </button>
-            <button onclick="extendTime(24 * 30)" class="p-3 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-center transition">
+            <button type="button" onclick="extendTime(24 * 30)" class="p-3 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-center transition">
               <div class="text-lg font-bold text-amber-400">+1 Mahina</div>
               <div class="text-xs text-slate-400" data-i18n="add1m">30 Din</div>
             </button>
-            <button onclick="extendTime(24 * 60)" class="p-3 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-center transition">
+            <button type="button" onclick="extendTime(24 * 60)" class="p-3 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-center transition">
               <div class="text-lg font-bold text-amber-400">+2 Mahine</div>
               <div class="text-xs text-slate-400" data-i18n="add2m">60 Din</div>
             </button>
           </div>
           <div class="mt-3 flex gap-2">
             <input type="number" id="customDaysInput" min="1" placeholder="Custom din (Days)..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-amber-500" />
-            <button onclick="addCustomDays()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-semibold text-sm hover:bg-amber-400" data-i18n="addBtn">Add Karein</button>
+            <button type="button" onclick="addCustomDays()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-semibold text-sm hover:bg-amber-400" data-i18n="addBtn">Add Karein</button>
           </div>
         </div>
 
-        <!-- Lock Controls -->
         <div class="border-t border-slate-800 pt-4">
-          <p class="text-sm font-semibold text-slate-200 mb-3" data-i18n="lockControlsLabel">Security & Subscription Locks:</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button onclick="activateLock('full')" class="p-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-semibold text-sm flex items-center justify-center gap-2 transition">
-              <span>🛑</span> <span data-i18n="fullLockBtn">Full Lock Lagayein</span>
+          <p class="text-sm font-semibold text-slate-200 mb-3" data-i18n="lockControlsLabel">Lock & Unlock Controls:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" onclick="activateLock('full')" class="p-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              <span>🛑</span> <span data-i18n="fullLockBtn">Full Lock</span>
             </button>
-            <button onclick="activateLock('subscription')" class="p-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold text-sm flex items-center justify-center gap-2 transition">
-              <span>⏳</span> <span data-i18n="subLockBtn">Subscription Lock Lagayein</span>
+            <button type="button" onclick="activateLock('subscription')" class="p-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              <span>⏳</span> <span data-i18n="subLockBtn">Sub Lock</span>
+            </button>
+            <button type="button" onclick="unlockFromAdmin()" class="p-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              <span>🔓</span> <span data-i18n="unlockAdminBtn">Unlock</span>
             </button>
           </div>
         </div>
 
-        <!-- Reset Data -->
         <div class="border-t border-slate-800 pt-4 flex items-center justify-between">
-          <button onclick="resetDemoData()" class="text-xs text-slate-400 hover:text-rose-400 underline" data-i18n="resetDemoBtn">Demo Records Restore Karein</button>
-          <button onclick="closeAdminModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold" data-i18n="doneBtn">Save & Band Karein</button>
+          <button type="button" onclick="resetDemoData()" class="text-xs text-slate-400 hover:text-rose-400 underline" data-i18n="resetDemoBtn">Demo Records Restore Karein</button>
+          <button type="button" onclick="closeAdminModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold" data-i18n="doneBtn">Save & Band Karein</button>
         </div>
       </div>
     </div>
@@ -138,51 +145,46 @@
   <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-30 glass-card border-b border-slate-800 px-4 sm:px-6 py-3">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand -->
       <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
         <div class="w-11 h-11 rounded-2xl gold-gradient flex items-center justify-center text-slate-950 font-black text-xl shadow-lg">
-          VF
+          VIP
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">
             <span data-i18n="appTitle">VIP Vehicle File & Deal POS</span>
           </h1>
           <p class="text-xs text-slate-400" data-i18n="appSubtitle">Car, Tax, Heavy Vehicle & Bike File Management</p>
         </div>
       </div>
 
-      <!-- Right Controls: Timer + Language Switcher + Admin -->
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-        <!-- 24h Live Timer Pill -->
-        <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center gap-2" title="Subscription Countdown">
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span class="text-xs text-slate-400 hidden sm:inline" data-i18n="timerLabel">Timer:</span>
           <span id="liveTimerDisplay" class="font-mono text-xs sm:text-sm font-bold text-amber-400">24:00:00</span>
         </div>
 
-        <!-- Roman Urdu / Urdu Toggle -->
         <div class="flex rounded-xl bg-slate-900 p-1 border border-slate-700">
-          <button id="btnLangRoman" onclick="setLanguage('roman')" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">
+          <button type="button" id="btnLangRoman" onclick="setLanguage('roman')" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">
             Roman Urdu
           </button>
-          <button id="btnLangUrdu" onclick="setLanguage('urdu')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
+          <button type="button" id="btnLangUrdu" onclick="setLanguage('urdu')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
             اردو
           </button>
         </div>
 
-        <!-- Admin Button -->
-        <button onclick="openAdminModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-400 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+        <button type="button" onclick="openAdminModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-400 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
           <span>👑</span> <span data-i18n="adminBtn">Admin</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTENT CONTAINER -->
+  <!-- MAIN CONTENT -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-    <!-- GLOBAL SUMMARY KPIs (Visible on Home Dashboard) -->
-    <section id="globalSummarySection" class="space-y-4">
+    <!-- OVERALL SUMMARY + 4 FILE BUTTONS -->
+    <section class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-base sm:text-lg font-bold text-slate-200" data-i18n="overallSummaryTitle">Overall Karobar Summary (Tamam Files)</h2>
         <span id="todayDateBadge" class="text-xs px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700"></span>
@@ -211,273 +213,225 @@
         </div>
       </div>
 
-      <!-- EXACT 4 FILE CATEGORY CARDS -->
-      <div class="pt-2">
-        <h3 class="text-sm sm:text-base font-bold text-slate-300 mb-3" data-i18n="selectCategoryTitle">File Category Chunein (Alag Portal Kholne Ke Liye Click Karein):</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- 1. Car File -->
-          <button onclick="openCategoryPortal('car')" class="group glass-card hover:border-amber-500/70 rounded-3xl p-5 text-left transition-all duration-200 hover:-translate-y-1 shadow-lg">
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-3xl group-hover:scale-110 transition">
-                🚗
-              </div>
-              <span id="badgeCount_car" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-amber-400">0 Files</span>
-            </div>
-            <h4 class="text-lg font-extrabold text-white group-hover:text-amber-400 transition" data-i18n="catCar">Car File</h4>
-            <p class="text-xs text-slate-400 mt-1" data-i18n="catCarDesc">Car transfer, registration aur deal files</p>
-            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
-              <span class="text-slate-400" data-i18n="openPortalText">Portal Kholein →</span>
-              <span id="cardSales_car" class="font-bold text-emerald-400">Rs 0</span>
-            </div>
-          </button>
+      <!-- 4 FILE CATEGORY BUTTONS (Instant Auto-Open Portal) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-1">
+        <button type="button" id="catBtn_car" onclick="selectCategoryInstant('car')" class="glass-card rounded-2xl p-4 sm:p-5 text-left border-2 border-amber-500/80 ring-2 ring-amber-500/20 transition-all duration-150 hover:border-amber-400">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-3xl">🚗</span>
+            <span id="badgeCount_car" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300">0 Files</span>
+          </div>
+          <div class="text-base sm:text-lg font-extrabold text-amber-400" data-i18n="catCar">Car File</div>
+          <div class="flex items-center justify-between text-xs text-slate-400 mt-1">
+            <span data-cat-status="car">Portal Khula Hai ●</span>
+            <span id="cardSales_car" class="font-bold text-emerald-400">Rs 0</span>
+          </div>
+        </button>
 
-          <!-- 2. Tax File -->
-          <button onclick="openCategoryPortal('tax')" class="group glass-card hover:border-emerald-500/70 rounded-3xl p-5 text-left transition-all duration-200 hover:-translate-y-1 shadow-lg">
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-3xl group-hover:scale-110 transition">
-                🧾
-              </div>
-              <span id="badgeCount_tax" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-emerald-400">0 Files</span>
-            </div>
-            <h4 class="text-lg font-extrabold text-white group-hover:text-emerald-400 transition" data-i18n="catTax">Tax File</h4>
-            <p class="text-xs text-slate-400 mt-1" data-i18n="catTaxDesc">Token tax, annual tax aur clearance files</p>
-            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
-              <span class="text-slate-400" data-i18n="openPortalText">Portal Kholein →</span>
-              <span id="cardSales_tax" class="font-bold text-emerald-400">Rs 0</span>
-            </div>
-          </button>
+        <button type="button" id="catBtn_tax" onclick="selectCategoryInstant('tax')" class="glass-card rounded-2xl p-4 sm:p-5 text-left border border-slate-700/70 transition-all duration-150 hover:border-emerald-400">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-3xl">🧾</span>
+            <span id="badgeCount_tax" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-emerald-300">0 Files</span>
+          </div>
+          <div class="text-base sm:text-lg font-extrabold text-white" data-i18n="catTax">Tax File</div>
+          <div class="flex items-center justify-between text-xs text-slate-400 mt-1">
+            <span data-cat-status="tax">Click = Auto Portal →</span>
+            <span id="cardSales_tax" class="font-bold text-emerald-400">Rs 0</span>
+          </div>
+        </button>
 
-          <!-- 3. Heavy Vehicle File -->
-          <button onclick="openCategoryPortal('heavy')" class="group glass-card hover:border-blue-500/70 rounded-3xl p-5 text-left transition-all duration-200 hover:-translate-y-1 shadow-lg">
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-3xl group-hover:scale-110 transition">
-                🚛
-              </div>
-              <span id="badgeCount_heavy" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-blue-400">0 Files</span>
-            </div>
-            <h4 class="text-lg font-extrabold text-white group-hover:text-blue-400 transition" data-i18n="catHeavy">Heavy Vehicle File</h4>
-            <p class="text-xs text-slate-400 mt-1" data-i18n="catHeavyDesc">Truck, bus, loader aur commercial files</p>
-            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
-              <span class="text-slate-400" data-i18n="openPortalText">Portal Kholein →</span>
-              <span id="cardSales_heavy" class="font-bold text-emerald-400">Rs 0</span>
-            </div>
-          </button>
+        <button type="button" id="catBtn_heavy" onclick="selectCategoryInstant('heavy')" class="glass-card rounded-2xl p-4 sm:p-5 text-left border border-slate-700/70 transition-all duration-150 hover:border-blue-400">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-3xl">🚛</span>
+            <span id="badgeCount_heavy" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-blue-300">0 Files</span>
+          </div>
+          <div class="text-base sm:text-lg font-extrabold text-white" data-i18n="catHeavy">Heavy Vehicle File</div>
+          <div class="flex items-center justify-between text-xs text-slate-400 mt-1">
+            <span data-cat-status="heavy">Click = Auto Portal →</span>
+            <span id="cardSales_heavy" class="font-bold text-emerald-400">Rs 0</span>
+          </div>
+        </button>
 
-          <!-- 4. Bike File -->
-          <button onclick="openCategoryPortal('bike')" class="group glass-card hover:border-purple-500/70 rounded-3xl p-5 text-left transition-all duration-200 hover:-translate-y-1 shadow-lg">
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-14 h-14 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-3xl group-hover:scale-110 transition">
-                🏍️
-              </div>
-              <span id="badgeCount_bike" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-purple-400">0 Files</span>
-            </div>
-            <h4 class="text-lg font-extrabold text-white group-hover:text-purple-400 transition" data-i18n="catBike">Bike File</h4>
-            <p class="text-xs text-slate-400 mt-1" data-i18n="catBikeDesc">Motorcycle registration, open letter aur transfer</p>
-            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
-              <span class="text-slate-400" data-i18n="openPortalText">Portal Kholein →</span>
-              <span id="cardSales_bike" class="font-bold text-emerald-400">Rs 0</span>
-            </div>
-          </button>
-        </div>
+        <button type="button" id="catBtn_bike" onclick="selectCategoryInstant('bike')" class="glass-card rounded-2xl p-4 sm:p-5 text-left border border-slate-700/70 transition-all duration-150 hover:border-purple-400">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-3xl">🏍️</span>
+            <span id="badgeCount_bike" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-purple-300">0 Files</span>
+          </div>
+          <div class="text-base sm:text-lg font-extrabold text-white" data-i18n="catBike">Bike File</div>
+          <div class="flex items-center justify-between text-xs text-slate-400 mt-1">
+            <span data-cat-status="bike">Click = Auto Portal →</span>
+            <span id="cardSales_bike" class="font-bold text-emerald-400">Rs 0</span>
+          </div>
+        </button>
       </div>
     </section>
 
-    <!-- DEDICATED CATEGORY PORTAL HEADER & METRICS (Shown when a file category is clicked) -->
-    <section id="categoryPortalSection" class="hidden space-y-5">
-      <div class="glass-card rounded-3xl p-5 border border-amber-500/30 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
-          <button onclick="goHome()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-amber-400 flex items-center gap-2 transition">
-            <span>←</span> <span data-i18n="backToAllBtn">Wapas Tamam Files</span>
-          </button>
-          <div class="flex items-center gap-3">
-            <span id="portalIcon" class="text-4xl">🚗</span>
-            <div>
+    <!-- AUTOMATIC OPEN PORTAL FOR SELECTED FILE CATEGORY -->
+    <section id="activePortalWorkspace" class="portal-enter glass-card rounded-3xl p-4 sm:p-6 border border-amber-500/40 shadow-2xl space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-3.5">
+          <div id="portalIconBox" class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-3xl">
+            🚗
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
               <h2 id="portalTitle" class="text-xl sm:text-2xl font-extrabold text-white">Car File Portal</h2>
-              <p id="portalSubtitle" class="text-xs text-slate-400">Is file category ka mukammal hisab kitab</p>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" data-i18n="livePortalTag">LIVE PORTAL</span>
+            </div>
+            <p id="portalSubtitle" class="text-xs text-slate-400 mt-0.5">Is file ke aaye hue paise, baqi raqam, lena dena aur nayi file ki details yahan darj karein</p>
+          </div>
+        </div>
+        <button type="button" onclick="focusQuickForm()" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg hover:opacity-95 transition">
+          + <span data-i18n="jumpToFormBtn">Nayi Detail Bharein</span>
+        </button>
+      </div>
+
+      <!-- 6 DEDICATED METRICS FOR SELECTED FILE -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="bg-slate-900/90 rounded-2xl p-3.5 border border-emerald-500/30">
+          <p class="text-[11px] text-slate-400" data-i18n="catReceived">Kitne Paise Aaye Hain</p>
+          <p id="catStatReceived" class="text-base sm:text-lg font-extrabold text-emerald-400 mt-1">Rs 0</p>
+        </div>
+        <div class="bg-slate-900/90 rounded-2xl p-3.5 border border-rose-500/30">
+          <p class="text-[11px] text-slate-400" data-i18n="catNotReceived">Kitne Nahi Aaye</p>
+          <p id="catStatNotReceived" class="text-base sm:text-lg font-extrabold text-rose-400 mt-1">Rs 0</p>
+        </div>
+        <div class="bg-slate-900/90 rounded-2xl p-3.5 border border-amber-500/30">
+          <p class="text-[11px] text-slate-400" data-i18n="catPendingCount">Kitni Files Pending Hain</p>
+          <p id="catStatPendingFiles" class="text-base sm:text-lg font-extrabold text-amber-400 mt-1">0</p>
+        </div>
+        <div class="bg-slate-900/90 rounded-2xl p-3.5 border border-cyan-500/30">
+          <p class="text-[11px] text-slate-400" data-i18n="catToReceive">Kitna Lena Hai</p>
+          <p id="catStatToReceive" class="text-base sm:text-lg font-extrabold text-cyan-400 mt-1">Rs 0</p>
+        </div>
+        <div class="bg-slate-900/90 rounded-2xl p-3.5 border border-orange-500/30">
+          <p class="text-[11px] text-slate-400" data-i18n="catToPay">Kitna Dena Hai</p>
+                    <p id="catStatToPay" class="text-base sm:text-lg font-extrabold text-orange-400 mt-1">Rs 0</p>
+        </div>
+        <div class="bg-slate-900/90 rounded-2xl p-3.5 border border-blue-500/30">
+          <p class="text-[11px] text-slate-400" data-i18n="catTotalSales">Is File Ki Kul Sales</p>
+          <p id="catStatTotalSales" class="text-base sm:text-lg font-extrabold text-blue-400 mt-1">Rs 0</p>
+        </div>
+      </div>
+
+      <!-- DIRECT INLINE FILE ENTRY FORM INSIDE THE PORTAL -->
+      <div id="inlineEntryBox" class="bg-slate-900/75 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 id="inlineFormHeading" class="text-sm sm:text-base font-extrabold text-amber-400 flex items-center gap-2">
+            <span>📝</span> <span data-i18n="inlineFormTitle">Nayi File / Client Details Darj Karein</span>
+          </h3>
+          <button type="button" id="cancelEditInlineBtn" onclick="resetInlineForm()" class="hidden text-xs px-3 py-1 rounded-lg bg-slate-800 text-rose-300 hover:bg-slate-700">
+            ✕ Edit Cancel
+          </button>
+        </div>
+
+        <form id="inlineDealForm" onsubmit="saveInlineDeal(event)" class="space-y-3.5">
+          <input type="hidden" id="editDealId" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblClientName">Client Ka Naam:</label>
+              <input type="text" id="inClient" required placeholder="Maslan: Usman Tariq" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblPhone">Mobile Number:</label>
+              <input type="text" id="inPhone" placeholder="0300-1234567" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblVehicleNo">Gaari / Bike Number & Model:</label>
+              <input type="text" id="inVehicle" required placeholder="Maslan: KHI-9821 Civic" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblDate">Tareekh (Date):</label>
+              <input type="date" id="inDate" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs text-blue-300 mb-1" data-i18n="lblTotalAmount">Kul File / Deal Raqam (Rs):</label>
+              <input type="number" id="inTotal" required min="0" value="0" oninput="previewLiveBalance()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-blue-500/40 text-sm text-white font-bold focus:outline-none focus:border-blue-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-emerald-400 mb-1" data-i18n="lblBayana">Paise Aaye / Bayana (Rs):</label>
+              <input type="number" id="inReceived" required min="0" value="0" oninput="previewLiveBalance()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-emerald-500/40 text-sm text-white font-bold focus:outline-none focus:border-emerald-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-purple-400 mb-1" data-i18n="lblCommission">Apna Commission (Rs):</label>
+              <input type="number" id="inCommission" required min="0" value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-purple-500/40 text-sm text-white focus:outline-none focus:border-purple-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-orange-400 mb-1" data-i18n="lblPayable">Aagay Dena Hai (Rs):</label>
+              <input type="number" id="inPayable" required min="0" value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-orange-500/40 text-sm text-white focus:outline-none focus:border-orange-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 items-center">
+            <div class="lg:col-span-2">
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblNotes">File Details / Notes (Documents, Biometric, Token etc.):</label>
+              <input type="text" id="inNotes" placeholder="Original file jama hai, biometric baqi hai..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 flex items-center justify-between">
+              <span class="text-xs text-slate-400" data-i18n="liveBaqiPreview">Baqi Lena Hai:</span>
+              <span id="liveBaqiCalc" class="text-base font-extrabold text-rose-400">Rs 0</span>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="resetInlineForm()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold" data-i18n="clearFormBtn">Clear</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg hover:opacity-95 transition" data-i18n="saveFileBtn">
+              Record Save Karein
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SEARCH, CALENDAR & RECORDS HISTORY -->
+      <div class="space-y-4 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="lg:col-span-2">
+            <label class="block text-xs text-slate-400 mb-1" data-i18n="searchClientLabel">Client Ka Naam ya Gaari Number Search Karein:</label>
+            <input type="text" id="searchInput" oninput="renderRecords()" placeholder="Maslan: Kamran, KHI-4412..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1" data-i18n="calendarFilterLabel">Calendar Date (Purana Hisab):</label>
+            <input type="date" id="dateFilterInput" onchange="renderRecords()" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1" data-i18n="statusFilterLabel">File Status:</label>
+            <div class="flex gap-2">
+              <select id="statusFilterInput" onchange="renderRecords()" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
+                <option value="all" data-i18n="filterAll">Tamam Files</option>
+                <option value="pending" data-i18n="filterPending">Pending (Baqi)</option>
+                <option value="completed" data-i18n="filterCompleted">Clear / Mukammal</option>
+              </select>
+              <button type="button" onclick="clearFilters()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300" title="Clear Filters">↺</button>
             </div>
           </div>
         </div>
-        <button onclick="openNewDealModal()" class="px-5 py-3 rounded-xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg hover:opacity-95 transition flex items-center gap-2">
-          <span>+</span> <span data-i18n="addNewFileBtn">Nayi File / Deal Darj Karein</span>
-        </button>
-      </div>
 
-      <!-- 6 DEDICATED METRICS FOR THIS FILE CATEGORY -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <!-- 1. Kitne Paise Aaye Hain -->
-        <div class="glass-card rounded-2xl p-4 border-t-4 border-emerald-500">
-          <p class="text-xs text-slate-400" data-i18n="catReceived">Kitne Paise Aaye Hain</p>
-          <p id="catStatReceived" class="text-lg font-extrabold text-emerald-400 mt-1">Rs 0</p>
-          </div>         <!-- 2. Kitne Nahi Aaye -->
-        <div class="glass-card rounded-2xl p-4 border-t-4 border-rose-500">
-          <p class="text-xs text-slate-400" data-i18n="catNotReceived">Kitne Nahi Aaye</p>
-          <p id="catStatNotReceived" class="text-lg font-extrabold text-rose-400 mt-1">Rs 0</p>
+        <div class="overflow-x-auto rounded-2xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-900 text-slate-400 text-xs uppercase border-b border-slate-800">
+                <th class="py-3.5 px-4" data-i18n="thDate">Tareekh</th>
+                <th class="py-3.5 px-4" data-i18n="thClient">Client & Gaari Details</th>
+                <th class="py-3.5 px-4" data-i18n="thTotal">Kul Raqam</th>
+                <th class="py-3.5 px-4" data-i18n="thReceived">Paise Aaye</th>
+                <th class="py-3.5 px-4" data-i18n="thRemaining">Nahi Aaye (Lena Hai)</th>
+                <th class="py-3.5 px-4" data-i18n="thPayable">Dena Hai / Comm.</th>
+                <th class="py-3.5 px-4 text-right" data-i18n="thActions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody" class="divide-y divide-slate-800/80"></tbody>
+          </table>
         </div>
-        <!-- 3. Kitni Files Pending Hain -->
-        <div class="glass-card rounded-2xl p-4 border-t-4 border-amber-500">
-          <p class="text-xs text-slate-400" data-i18n="catPendingCount">Kitni Files Pending Hain</p>
-          <p id="catStatPendingFiles" class="text-lg font-extrabold text-amber-400 mt-1">0</p>
+        <div id="emptyStateBox" class="hidden text-center py-8 text-slate-400 text-sm" data-i18n="emptyRecordsText">
+          Is file category mein abhi koi record nahi mila. Upar form mein nayi detail bharein.
         </div>
-        <!-- 4. Kitna Lena Hai (Receivable) -->
-        <div class="glass-card rounded-2xl p-4 border-t-4 border-cyan-500">
-          <p class="text-xs text-slate-400" data-i18n="catToReceive">Kitna Lena Hai</p>
-          <p id="catStatToReceive" class="text-lg font-extrabold text-cyan-400 mt-1">Rs 0</p>
-        </div>
-        <!-- 5. Kitna Dena Hai (Payable / Commission / Expense) -->
-        <div class="glass-card rounded-2xl p-4 border-t-4 border-orange-500">
-          <p class="text-xs text-slate-400" data-i18n="catToPay">Kitna Dena Hai</p>
-          <p id="catStatToPay" class="text-lg font-extrabold text-orange-400 mt-1">Rs 0</p>
-        </div>
-        <!-- 6. Is File Ki Kul Sales -->
-        <div class="glass-card rounded-2xl p-4 border-t-4 border-blue-500">
-          <p class="text-xs text-slate-400" data-i18n="catTotalSales">Is File Ki Kul Sales</p>
-          <p id="catStatTotalSales" class="text-lg font-extrabold text-blue-400 mt-1">Rs 0</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- CLIENT SEARCH, CALENDAR FILTER & ADD RECORD BAR -->
-    <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <span>🔍</span> <span data-i18n="searchHistoryTitle">Client Search, Calendar & Purani History</span>
-        </h3>
-        <button onclick="openNewDealModal()" class="px-4 py-2 rounded-xl gold-gradient text-slate-950 font-bold text-xs sm:text-sm shadow hover:opacity-95 transition">
-          + <span data-i18n="quickAddBtn">Nayi Entry Add Karein</span>
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <!-- Search by Client Name / Vehicle No -->
-        <div class="lg:col-span-2">
-          <label class="block text-xs text-slate-400 mb-1" data-i18n="searchClientLabel">Client Ka Naam ya Gaari Number Search Karein:</label>
-          <input type="text" id="searchInput" oninput="renderRecords()" placeholder="Maslan: Kamran, LEA-1234..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
-        </div>
-
-        <!-- Calendar Date Filter -->
-        <div>
-          <label class="block text-xs text-slate-400 mb-1" data-i18n="calendarFilterLabel">Calendar Date (Purana Hisab):</label>
-          <input type="date" id="dateFilterInput" onchange="renderRecords()" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
-        </div>
-
-        <!-- Status Filter -->
-        <div>
-          <label class="block text-xs text-slate-400 mb-1" data-i18n="statusFilterLabel">File Status:</label>
-          <div class="flex gap-2">
-            <select id="statusFilterInput" onchange="renderRecords()" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
-              <option value="all" data-i18n="filterAll">Tamam Files</option>
-              <option value="pending" data-i18n="filterPending">Pending (Baqi)</option>
-              <option value="completed" data-i18n="filterCompleted">Clear / Mukammal</option>
-            </select>
-            <button onclick="clearFilters()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300" title="Clear Filters">↺</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- RECORDS TABLE / CARDS -->
-      <div class="overflow-x-auto rounded-2xl border border-slate-800">
-        <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="bg-slate-900/90 text-slate-400 text-xs uppercase border-b border-slate-800">
-              <th class="py-3.5 px-4" data-i18n="thDate">Tareekh</th>
-              <th class="py-3.5 px-4" data-i18n="thClient">Client & Gaari</th>
-              <th class="py-3.5 px-4" data-i18n="thCategory">File Qisam</th>
-              <th class="py-3.5 px-4" data-i18n="thTotal">Kul Raqam</th>
-              <th class="py-3.5 px-4" data-i18n="thReceived">Aaye (Bayana/Wasool)</th>
-              <th class="py-3.5 px-4" data-i18n="thRemaining">Nahi Aaye (Lena Hai)</th>
-              <th class="py-3.5 px-4" data-i18n="thPayable">Dena Hai / Comm.</th>
-              <th class="py-3.5 px-4 text-right" data-i18n="thActions">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="recordsTableBody" class="divide-y divide-slate-800/80">
-            <!-- Dynamic rows rendered via JS -->
-          </tbody>
-        </table>
-      </div>
-      <div id="emptyStateBox" class="hidden text-center py-8 text-slate-400 text-sm">
-        Koi record nahi mila. Nayi entry add karein ya filter clear karein.
       </div>
     </section>
 
   </main>
-    <!-- NEW / EDIT DEAL MODAL -->
-  <div id="dealModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="max-w-lg w-full glass-card rounded-3xl p-6 sm:p-7 border border-slate-700 shadow-2xl my-8">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-        <h3 id="dealModalTitle" class="text-lg font-extrabold text-amber-400" data-i18n="modalAddTitle">Nayi File / Deal Darj Karein</h3>
-        <button onclick="closeDealModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">✕</button>
-      </div>
-
-      <form id="dealForm" onsubmit="saveDeal(event)" class="space-y-4">
-        <input type="hidden" id="dealId" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1" data-i18n="lblFileCat">File Category:</label>
-            <select id="dealCategory" required class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
-              <option value="car">🚗 Car File (کار فائل)</option>
-              <option value="tax">🧾 Tax File (ٹیکس فائل)</option>
-              <option value="heavy">🚛 Heavy Vehicle File (ہیوی وہیکل فائل)</option>
-              <option value="bike">🏍️ Bike File (بائیک فائل)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1" data-i18n="lblDate">Tareekh (Date):</label>
-            <input type="date" id="dealDate" required class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1" data-i18n="lblClientName">Client Ka Naam:</label>
-            <input type="text" id="dealClientName" required placeholder="Maslan: Usman Tariq" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1" data-i18n="lblPhone">Mobile Number:</label>
-            <input type="text" id="dealPhone" placeholder="0300-1234567" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1" data-i18n="lblVehicleNo">Gaari / Bike Number & Model:</label>
-            <input type="text" id="dealVehicle" required placeholder="Maslan: KHI-9821 Civic" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1" data-i18n="lblTotalAmount">Kul Deal / File Raqam (Rs):</label>
-            <input type="number" id="dealTotal" required min="0" value="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs text-emerald-400 mb-1" data-i18n="lblBayana">Paise Aaye / Bayana (Rs):</label>
-            <input type="number" id="dealReceived" required min="0" value="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-emerald-500/40 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-purple-400 mb-1" data-i18n="lblCommission">Apna Commission (Rs):</label>
-            <input type="number" id="dealCommission" required min="0" value="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-purple-500/40 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-orange-400 mb-1" data-i18n="lblPayable">Aagay Dena Hai (Rs):</label>
-            <input type="number" id="dealPayable" required min="0" value="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-orange-500/40 text-sm text-white" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1" data-i18n="lblNotes">Tafseel / File Notes:</label>
-          <input type="text" id="dealNotes" placeholder="Original file jama hai, biometric baqi hai..." class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
-        </div>
-
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeDealModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold" data-i18n="cancelBtn">Cancel</button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg" data-i18n="saveFileBtn">Record Save Karein</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- CLIENT HISTORY & RECEIPT MODAL -->
+    <!-- RECEIPT / SLIP MODAL -->
   <div id="receiptModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="max-w-md w-full glass-card rounded-3xl p-6 border border-slate-700 shadow-2xl">
       <div id="receiptPrintArea" class="space-y-4">
@@ -488,17 +442,29 @@
         <div id="receiptContent" class="text-sm space-y-2"></div>
       </div>
       <div class="mt-5 pt-3 border-t border-slate-800 flex justify-between gap-2">
-        <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">🖨️ Print Slip</button>
-        <button onclick="document.getElementById('receiptModal').classList.add('hidden')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">Band Karein</button>
+        <button type="button" onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">🖨️ Print Slip</button>
+        <button type="button" onclick="document.getElementById('receiptModal').classList.add('hidden')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">Band Karein</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ================= STATE & TRANSLATIONS =================
-    const ADMIN_PASS = "123456789";
-    let currentLang = localStorage.getItem('vf_lang') || 'roman';
-    let activeCategory = null; // null = Home Dashboard, 'car' | 'tax' | 'heavy' | 'bike'
+    const ADMIN_PASS = "03231224080";
+    const STORAGE_KEYS = {
+      lang: 'vf_pos_lang_v2',
+      deals: 'vf_pos_deals_v2',
+      expiry: 'vf_pos_expiry_v2',
+      lockType: 'vf_pos_lock_type_v2',
+      deviceId: 'vf_pos_device_id_v2'
+    };
+
+    // Unique per-device/user initialization so giving this file to someone else creates their own isolated timer/expiry
+    if (!localStorage.getItem(STORAGE_KEYS.deviceId)) {
+      localStorage.setItem(STORAGE_KEYS.deviceId, 'dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8));
+    }
+
+    let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || 'roman';
+    let activeCategory = 'car';
 
     const i18n = {
       roman: {
@@ -512,26 +478,23 @@
         kpiBayana: "Kul Bayana Wasool",
         kpiCommission: "Kul Commission",
         kpiPending: "Kul Pending Baqi",
-        selectCategoryTitle: "File Category Chunein (Alag Portal Kholne Ke Liye Click Karein):",
         catCar: "Car File",
-        catCarDesc: "Car transfer, registration aur deal files",
         catTax: "Tax File",
-        catTaxDesc: "Token tax, annual tax aur clearance files",
         catHeavy: "Heavy Vehicle File",
-        catHeavyDesc: "Truck, bus, loader aur commercial files",
         catBike: "Bike File",
-        catBikeDesc: "Motorcycle registration, open letter aur transfer",
-        openPortalText: "Portal Kholein →",
-        backToAllBtn: "Wapas Tamam Files",
-        addNewFileBtn: "Nayi File / Deal Darj Karein",
+        activePortalLabel: "Portal Khula Hai ●",
+        clickPortalLabel: "Click = Auto Portal →",
+        livePortalTag: "LIVE PORTAL",
+        jumpToFormBtn: "Nayi Detail Bharein",
         catReceived: "Kitne Paise Aaye Hain",
         catNotReceived: "Kitne Nahi Aaye",
         catPendingCount: "Kitni Files Pending Hain",
         catToReceive: "Kitna Lena Hai",
         catToPay: "Kitna Dena Hai",
         catTotalSales: "Is File Ki Kul Sales",
-        searchHistoryTitle: "Client Search, Calendar & Purani History",
-        quickAddBtn: "Nayi Entry Add Karein",
+        inlineFormTitle: "Nayi File / Client Details Darj Karein",
+        clearFormBtn: "Clear",
+        liveBaqiPreview: "Baqi Lena Hai:",
         searchClientLabel: "Client Ka Naam ya Gaari Number Search Karein:",
         calendarFilterLabel: "Calendar Date (Purana Hisab):",
         statusFilterLabel: "File Status:",
@@ -539,41 +502,39 @@
         filterPending: "Pending (Baqi)",
         filterCompleted: "Clear / Mukammal",
         thDate: "Tareekh",
-        thClient: "Client & Gaari",
-        thCategory: "File Qisam",
+        thClient: "Client & Gaari Details",
         thTotal: "Kul Raqam",
-        thReceived: "Aaye (Bayana/Wasool)",
+        thReceived: "Paise Aaye",
         thRemaining: "Nahi Aaye (Lena Hai)",
         thPayable: "Dena Hai / Comm.",
         thActions: "Actions",
+        emptyRecordsText: "Is file category mein abhi koi record nahi mila. Upar form mein nayi detail bharein.",
         adminPanelTitle: "VIP Admin Control Panel",
-        adminPanelSub: "Subscription Timer, Extension & Security Locks",
-        enterAdminPass: "Admin Password Darj Karein (1 till 9):",
+        adminPanelSub: "Subscription Timer, Extension & Lock / Unlock Controls",
+        enterAdminPass: "Admin Password Darj Karein:",
         loginAdminBtn: "Admin Panel Kholein",
         remainingTimeLabel: "Baqi Subscription Time:",
         extendSubLabel: "Subscription Time Barhayein:",
         add24h: "1 Din",
-        add1m: "30 Din",
-        add2m: "60 Din",
+        add1m: "1 Mahina (30 Din)",
+        add2m: "2 Mahine (60 Din)",
         addBtn: "Add Karein",
-        lockControlsLabel: "Security & Subscription Locks:",
-        fullLockBtn: "Full Lock Lagayein",
-        subLockBtn: "Subscription Lock Lagayein",
+        lockControlsLabel: "Lock & Unlock Controls:",
+        fullLockBtn: "Full Lock",
+        subLockBtn: "Sub Lock",
+        unlockAdminBtn: "Unlock",
         resetDemoBtn: "Demo Records Restore Karein",
         doneBtn: "Save & Band Karein",
         unlockBtn: "System Unlock Karein",
-        modalAddTitle: "Nayi File / Deal Darj Karein",
-        lblFileCat: "File Category:",
-        lblDate: "Tareekh (Date):",
         lblClientName: "Client Ka Naam:",
         lblPhone: "Mobile Number:",
         lblVehicleNo: "Gaari / Bike Number & Model:",
-        lblTotalAmount: "Kul Deal / File Raqam (Rs):",
+        lblDate: "Tareekh (Date):",
+        lblTotalAmount: "Kul File / Deal Raqam (Rs):",
         lblBayana: "Paise Aaye / Bayana (Rs):",
         lblCommission: "Apna Commission (Rs):",
         lblPayable: "Aagay Dena Hai (Rs):",
-        lblNotes: "Tafseel / File Notes:",
-        cancelBtn: "Cancel",
+        lblNotes: "File Details / Notes (Documents, Biometric, Token etc.):",
         saveFileBtn: "Record Save Karein"
       },
       urdu: {
@@ -587,26 +548,23 @@
         kpiBayana: "کل بیانہ وصول",
         kpiCommission: "کل کمیشن",
         kpiPending: "کل پینڈنگ باقی",
-        selectCategoryTitle: "فائل کیٹیگری منتخب کریں (الگ پورٹل کھولنے کے لیے کلک کریں):",
         catCar: "کار فائل",
-        catCarDesc: "کار ٹرانسفر، رجسٹریشن اور ڈیل فائلیں",
         catTax: "ٹیکس فائل",
-        catTaxDesc: "ٹوکن ٹیکس، سالانہ ٹیکس اور کلیئرنس فائلیں",
         catHeavy: "ہیوی وہیکل فائل",
-        catHeavyDesc: "ٹرک، بس، لوڈر اور کمرشل فائلیں",
         catBike: "بائیک فائل",
-        catBikeDesc: "موٹر سائیکل رجسٹریشن، اوپن لیٹر اور ٹرانسفر",
-        openPortalText: "پورٹل کھولیں ←",
-        backToAllBtn: "واپس تمام فائلیں",
-        addNewFileBtn: "نئی فائل / ڈیل درج کریں",
+        activePortalLabel: "پورٹل کھلا ہے ●",
+        clickPortalLabel: "کلک = آٹو پورٹل ←",
+        livePortalTag: "لائیو پورٹل",
+        jumpToFormBtn: "نئی تفصیل بھریں",
         catReceived: "کتنے پیسے آئے ہیں",
         catNotReceived: "کتنے نہیں آئے",
         catPendingCount: "کتنی فائلیں پینڈنگ ہیں",
         catToReceive: "کتنا لینا ہے",
         catToPay: "کتنا دینا ہے",
         catTotalSales: "اس فائل کی کل سیلز",
-        searchHistoryTitle: "کلائنٹ سرچ، کیلنڈر اور پرانی ہسٹری",
-        quickAddBtn: "نئی انٹری شامل کریں",
+        inlineFormTitle: "نئی فائل / کلائنٹ کی تفصیلات درج کریں",
+        clearFormBtn: "صاف کریں",
+        liveBaqiPreview: "باقی لینا ہے:",
         searchClientLabel: "کلائنٹ کا نام یا گاڑی نمبر سرچ کریں:",
         calendarFilterLabel: "کیلنڈر تاریخ (پرانا حساب):",
         statusFilterLabel: "فائل اسٹیٹس:",
@@ -614,55 +572,60 @@
         filterPending: "پینڈنگ (باقی)",
         filterCompleted: "مکمل / کلیئر",
         thDate: "تاریخ",
-        thClient: "کلائنٹ اور گاڑی",
-        thCategory: "فائل قسم",
+        thClient: "کلائنٹ اور گاڑی تفصیل",
         thTotal: "کل رقم",
-        thReceived: "آئے (بیانہ/وصول)",
+        thReceived: "پیسے آئے",
         thRemaining: "نہیں آئے (لینا ہے)",
         thPayable: "دینا ہے / کمیشن",
         thActions: "ایکشنز",
+        emptyRecordsText: "اس فائل کیٹیگری میں ابھی کوئی ریکارڈ نہیں ملا۔ اوپر فارم میں نئی تفصیل بھریں۔",
         adminPanelTitle: "وی آئی پی ایڈمن کنٹرول پینل",
-        adminPanelSub: "سبسکرپشن ٹائمر، توسیع اور سیکیورٹی لاک",
-        enterAdminPass: "ایڈمن پاس ورڈ درج کریں (1 تا 9):",
+        adminPanelSub: "سبسکرپشن ٹائمر، توسیع اور لاک / ان لاک کنٹرولز",
+        enterAdminPass: "ایڈمن پاس ورڈ درج کریں:",
         loginAdminBtn: "ایڈمن پینل کھولیں",
         remainingTimeLabel: "باقی سبسکرپشن ٹائم:",
         extendSubLabel: "سبسکرپشن ٹائم بڑھائیں:",
         add24h: "1 دن",
-        add1m: "30 دن",
-        add2m: "60 دن",
+        add1m: "1 مہینہ (30 دن)",
+        add2m: "2 مہینے (60 دن)",
         addBtn: "شامل کریں",
-        lockControlsLabel: "سیکیورٹی اور سبسکرپشن لاک:",
-        fullLockBtn: "فل لاک لگائیں",
-        subLockBtn: "سبسکرپشن لاک لگائیں",
+        lockControlsLabel: "لاک اور ان لاک کنٹرولز:",
+        fullLockBtn: "فل لاک",
+        subLockBtn: "سبسکرپشن لاک",
+        unlockAdminBtn: "ان لاک کریں",
         resetDemoBtn: "ڈیمو ریکارڈز بحال کریں",
         doneBtn: "محفوظ کریں اور بند کریں",
         unlockBtn: "سسٹم ان لاک کریں",
-        modalAddTitle: "نئی فائل / ڈیل درج کریں",
-        lblFileCat: "فائل کیٹیگری:",
-        lblDate: "تاریخ:",
         lblClientName: "کلائنٹ کا نام:",
         lblPhone: "موبائل نمبر:",
         lblVehicleNo: "گاڑی / بائیک نمبر اور ماڈل:",
-        lblTotalAmount: "کل ڈیل / فائل رقم (روپے):",
+        lblDate: "تاریخ:",
+        lblTotalAmount: "کل فائل / ڈیل رقم (روپے):",
         lblBayana: "پیسے آئے / بیانہ (روپے):",
         lblCommission: "اپنا کمیشن (روپے):",
         lblPayable: "آگے دینا ہے (روپے):",
-        lblNotes: "تفصیل / فائل نوٹس:",
-        cancelBtn: "کینسل",
+        lblNotes: "فائل کی تفصیل / نوٹس (کاغذات، بائیومیٹرک، ٹوکن وغیرہ):",
         saveFileBtn: "ریکارڈ محفوظ کریں"
       }
     };
 
     const categoryMeta = {
-      car: { icon: "🚗", roman: "Car File", urdu: "کار فائل" },
-      tax: { icon: "🧾", roman: "Tax File", urdu: "ٹیکس فائل" },
-      heavy: { icon: "🚛", roman: "Heavy Vehicle File", urdu: "ہیوی وہیکل فائل" },
-      bike: { icon: "🏍️", roman: "Bike File", urdu: "بائیک فائل" }
+      car: { icon: "🚗", roman: "Car File", urdu: "کار فائل", accent: "border-amber-500/80 ring-2 ring-amber-500/20" },
+      tax: { icon: "🧾", roman: "Tax File", urdu: "ٹیکس فائل", accent: "border-emerald-500/80 ring-2 ring-emerald-500/20" },
+      heavy: { icon: "🚛", roman: "Heavy Vehicle File", urdu: "ہیوی وہیکل فائل", accent: "border-blue-500/80 ring-2 ring-blue-500/20" },
+      bike: { icon: "🏍️", roman: "Bike File", urdu: "بائیک فائل", accent: "border-purple-500/80 ring-2 ring-purple-500/20" }
     };
 
-    // ================= SAMPLE INITIAL DATA =================
-    const todayStr = new Date().toISOString().split('T')[0];
-    const yesterdayStr = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    function getLocalDateStr(offsetDays = 0) {
+      const dt = new Date(Date.now() + offsetDays * 86400000);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const todayStr = getLocalDateStr(0);
+    const yesterdayStr = getLocalDateStr(-1);
 
     const defaultDeals = [
       { id: 101, category: 'car', date: todayStr, client: 'Kamran Siddiqui', phone: '0300-8234112', vehicle: 'KHI-4412 Honda Civic', total: 45000, received: 25000, commission: 5000, payable: 8000, notes: 'Original file & biometric jama hai' },
@@ -672,19 +635,34 @@
       { id: 105, category: 'car', date: yesterdayStr, client: 'Tariq Mehmood', phone: '0345-2211908', vehicle: 'BKA-776 Suzuki Alto', total: 28000, received: 15000, commission: 4000, payable: 3000, notes: 'Excise verification baqi hai' }
     ];
 
-    let deals = JSON.parse(localStorage.getItem('vf_deals')) || defaultDeals;
-
-    function saveDealsToStorage() {
-      localStorage.setItem('vf_deals', JSON.stringify(deals));
+    let deals = [];
+    try {
+      const savedDeals = JSON.parse(localStorage.getItem(STORAGE_KEYS.deals));
+      deals = Array.isArray(savedDeals) ? savedDeals : [...defaultDeals];
+    } catch (_) {
+      deals = [...defaultDeals];
+    }
+    if (!localStorage.getItem(STORAGE_KEYS.deals)) {
+      localStorage.setItem(STORAGE_KEYS.deals, JSON.stringify(deals));
     }
 
-    // ================= SUBSCRIPTION TIMER & LOCK LOGIC =================
-    let expiryTimestamp = parseInt(localStorage.getItem('vf_expiry')) || (Date.now() + 24 * 3600 * 1000);
-    let lockType = localStorage.getItem('vf_lock_type') || null; // 'full' | 'subscription' | null
-    localStorage.setItem('vf_expiry', expiryTimestamp);
+    function saveDealsToStorage() {
+      localStorage.setItem(STORAGE_KEYS.deals, JSON.stringify(deals));
+    }
+
+    // ================= PERSISTENT TIMER & LOCKS =================
+    // Stored strictly as a target timestamp in localStorage; refreshing page NEVER resets it to zero or 24h
+    let savedExpiryRaw = localStorage.getItem(STORAGE_KEYS.expiry);
+    let expiryTimestamp = savedExpiryRaw !== null ? Number(savedExpiryRaw) : (Date.now() + 24 * 3600 * 1000);
+    if (!Number.isFinite(expiryTimestamp)) {
+      expiryTimestamp = Date.now() + 24 * 3600 * 1000;
+    }
+    localStorage.setItem(STORAGE_KEYS.expiry, String(expiryTimestamp));
+
+    let lockType = localStorage.getItem(STORAGE_KEYS.lockType) || null;
 
     function formatCountdown(ms) {
-      if (ms <= 0) return "00:00:00";
+      if (!Number.isFinite(ms) || ms <= 0) return "00:00:00";
       const totalSec = Math.floor(ms / 1000);
       const days = Math.floor(totalSec / 86400);
       const hrs = Math.floor((totalSec % 86400) / 3600);
@@ -695,16 +673,35 @@
     }
 
     function updateTimerTick() {
-      const remaining = expiryTimestamp - Date.now();
+      const now = Date.now();
+      const remaining = expiryTimestamp - now;
       const formatted = formatCountdown(remaining);
-      document.getElementById('liveTimerDisplay').textContent = formatted;
+
+      const liveDisp = document.getElementById('liveTimerDisplay');
+      if (liveDisp) liveDisp.textContent = formatted;
+
       const adminPreview = document.getElementById('adminTimerPreview');
       if (adminPreview) adminPreview.textContent = formatted;
 
+      const badge = document.getElementById('adminStatusBadge');
       if (remaining <= 0 && !lockType) {
         lockType = 'subscription';
-        localStorage.setItem('vf_lock_type', 'subscription');
+        localStorage.setItem(STORAGE_KEYS.lockType, 'subscription');
       }
+
+      if (badge) {
+        if (lockType === 'full') {
+          badge.textContent = 'FULL LOCKED';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+        } else if (lockType === 'subscription' || remaining <= 0) {
+          badge.textContent = 'EXPIRED / LOCKED';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+        } else {
+          badge.textContent = 'ACTIVE';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        }
+      }
+
       evaluateLockState();
     }
 
@@ -712,6 +709,9 @@
       const lockScreen = document.getElementById('lockScreen');
       const lockTitle = document.getElementById('lockTitle');
       const lockMessage = document.getElementById('lockMessage');
+      if (!lockScreen) return;
+
+      const isExpired = expiryTimestamp <= Date.now();
 
       if (lockType === 'full') {
         lockScreen.classList.remove('hidden');
@@ -719,37 +719,48 @@
         lockMessage.textContent = currentLang === 'urdu'
           ? "ایڈمن کی طرف سے سسٹم کو مکمل لاک کر دیا گیا ہے۔ ان لاک کرنے کے لیے ایڈمن پاس ورڈ درج کریں۔"
           : "Admin ne system par Full Lock laga diya hai. Unlock karne ke liye Admin password dalein.";
-      } else if (lockType === 'subscription' || expiryTimestamp <= Date.now()) {
+      } else if (lockType === 'subscription' || isExpired) {
         lockScreen.classList.remove('hidden');
-        lockTitle.textContent = currentLang === 'urdu' ? "سبسکرپشن ٹائم ختم (Subscription Lock)" : "Subscription Expired / Locked";
+        lockTitle.textContent = currentLang === 'urdu' ? "سبسکرپشن ٹائم ختم (Subscription Lock)" : "Subscription Time Expired / Locked";
         lockMessage.textContent = currentLang === 'urdu'
-          ? "آپ کا 24 گھنٹے یا ماہانہ سبسکرپشن ٹائم ختم ہو گیا ہے۔ ٹائم بڑھانے کے لیے ایڈمن سے رابطہ کریں یا پاس ورڈ ڈالیں۔"
-          : "Aapka subscription time khatam ho gaya hai. System unlock aur time barhane ke liye Admin password dalein.";
+          ? "آپ کا سبسکرپشن ٹائم ختم ہو گیا ہے۔ سسٹم ان لاک کرنے یا ٹائم بڑھانے کے لیے ایڈمن پاس ورڈ درج کریں۔"
+          : "Aapka subscription time khatam ho gaya hai. Unlock aur time barhane ke liye Admin password dalein.";
       } else {
         lockScreen.classList.add('hidden');
       }
     }
 
     function attemptUnlock() {
-      const val = document.getElementById('lockUnlockInput').value;
+      const val = document.getElementById('lockUnlockInput').value.trim();
       const err = document.getElementById('lockError');
       if (val === ADMIN_PASS) {
         lockType = null;
-        localStorage.removeItem('vf_lock_type');
+        localStorage.removeItem(STORAGE_KEYS.lockType);
+        // If unlocked via lock screen after expiry, grant a fresh 24h window unless extended in Admin
         if (expiryTimestamp <= Date.now()) {
           expiryTimestamp = Date.now() + 24 * 3600 * 1000;
-          localStorage.setItem('vf_expiry', expiryTimestamp);
+          localStorage.setItem(STORAGE_KEYS.expiry, String(expiryTimestamp));
         }
         document.getElementById('lockUnlockInput').value = '';
         err.classList.add('hidden');
-        evaluateLockState();
+        updateTimerTick();
       } else {
-        err.textContent = currentLang === 'urdu' ? "غلط پاس ورڈ! 1 سے 9 تک درج کریں۔" : "Ghalat Password! 1 till 9 darj karein.";
+        err.textContent = currentLang === 'urdu' ? "غلط پاس ورڈ! صحیح ایڈمن پاس ورڈ درج کریں۔" : "Ghalat Password! Sahi admin password darj karein.";
         err.classList.remove('hidden');
       }
     }
 
-    // ================= ADMIN MODAL FUNCTIONS =================
+    function unlockFromAdmin() {
+      lockType = null;
+      localStorage.removeItem(STORAGE_KEYS.lockType);
+      if (expiryTimestamp <= Date.now()) {
+        expiryTimestamp = Date.now() + 24 * 3600 * 1000;
+        localStorage.setItem(STORAGE_KEYS.expiry, String(expiryTimestamp));
+      }
+      updateTimerTick();
+      alert(currentLang === 'urdu' ? "سسٹم ان لاک کر دیا گیا ہے!" : "System unlock kar diya gaya hai!");
+    }
+
     function openAdminModal() {
       document.getElementById('adminModal').classList.remove('hidden');
       document.getElementById('adminAuthSection').classList.remove('hidden');
@@ -763,11 +774,13 @@
     }
 
     function verifyAdminPass() {
-      const pass = document.getElementById('adminPassInput').value;
+      const pass = document.getElementById('adminPassInput').value.trim();
       const err = document.getElementById('adminAuthError');
       if (pass === ADMIN_PASS) {
         document.getElementById('adminAuthSection').classList.add('hidden');
         document.getElementById('adminControlsSection').classList.remove('hidden');
+        document.getElementById('adminPassInput').value = '';
+        err.classList.add('hidden');
         updateTimerTick();
       } else {
         err.textContent = currentLang === 'urdu' ? "غلط ایڈمن پاس ورڈ!" : "Ghalat Admin Password!";
@@ -779,14 +792,14 @@
       const base = Math.max(expiryTimestamp, Date.now());
       expiryTimestamp = base + hours * 3600 * 1000;
       lockType = null;
-      localStorage.setItem('vf_expiry', expiryTimestamp);
-      localStorage.removeItem('vf_lock_type');
+      localStorage.setItem(STORAGE_KEYS.expiry, String(expiryTimestamp));
+      localStorage.removeItem(STORAGE_KEYS.lockType);
       updateTimerTick();
-      alert(currentLang === 'urdu' ? "سبسکرپشن ٹائم کامیابی سے بڑھا دی        : "Subscription time kamyabi se barha diya gaya!");
+      alert(currentLang === 'urdu' ? "سبسکرپشن ٹائم کامیابی سے بڑھا دیا گیا!" : "Subscription time kamyabi se barha diya gaya!");
     }
 
     function addCustomDays() {
-      const days = parseInt(document.getElementById('customDaysInput').value);
+      const days = parseInt(document.getElementById('customDaysInput').value, 10);
       if (days && days > 0) {
         extendTime(days * 24);
         document.getElementById('customDaysInput').value = '';
@@ -795,71 +808,94 @@
 
     function activateLock(type) {
       lockType = type;
-      localStorage.setItem('vf_lock_type', type);
+      localStorage.setItem(STORAGE_KEYS.lockType, type);
       closeAdminModal();
-      evaluateLockState();
+      updateTimerTick();
     }
 
     function resetDemoData() {
       deals = [...defaultDeals];
       saveDealsToStorage();
       refreshAllViews();
-      alert("Demo records restore ho gaye hain.");
+      alert(currentLang === 'urdu' ? "ڈیمو ریکارڈز بحال ہو گئے ہیں۔" : "Demo records restore ho gaye hain.");
     }
 
-    // ================= LANGUAGE TOGGLE =================
+    // ================= LANGUAGE & PORTAL =================
     function setLanguage(lang) {
-      currentLang = lang;
-      localStorage.setItem('vf_lang', lang);
-      document.documentElement.dir = lang === 'urdu' ? 'rtl' : 'ltr';
+      currentLang = lang === 'urdu' ? 'urdu' : 'roman';
+      localStorage.setItem(STORAGE_KEYS.lang, currentLang);
+      document.documentElement.lang = currentLang === 'urdu' ? 'ur' : 'en';
+      document.documentElement.dir = currentLang === 'urdu' ? 'rtl' : 'ltr';
 
       const btnRoman = document.getElementById('btnLangRoman');
       const btnUrdu = document.getElementById('btnLangUrdu');
-      if (lang === 'roman') {
-        btnRoman.className = "px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition";
-        btnUrdu.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
-      } else {
-        btnUrdu.className = "px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition";
-        btnRoman.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
-      }
+      btnRoman.className = currentLang === 'roman'
+        ? "px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition"
+        : "px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
+      btnUrdu.className = currentLang === 'urdu'
+        ? "px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition"
+        : "px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
 
+      const dict = i18n[currentLang];
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-        if (i18n[lang][key]) {
-          el.textContent = i18n[lang][key];
+        if (dict[key] !== undefined) {
+          el.textContent = dict[key];
         }
       });
 
+      document.getElementById('todayDateBadge').textContent = currentLang === 'urdu'
+        ? `آج: ${todayStr}`
+        : `Today: ${todayStr}`;
+
       refreshAllViews();
+      evaluateLockState();
     }
 
-    // ================= NAVIGATION & PORTALS =================
-    function formatRs(num) {
-      return "Rs " + Number(num || 0).toLocaleString('en-PK');
+    function selectCategoryInstant(cat) {
+      if (!categoryMeta[cat]) return;
+      activeCategory = cat;
+      resetInlineForm();
+
+      const portalEl = document.getElementById('activePortalWorkspace');
+      portalEl.classList.remove('portal-enter');
+      void portalEl.offsetWidth;
+      portalEl.classList.add('portal-enter');
+
+      refreshAllViews();
+      portalEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function goHome() {
-      activeCategory = null;
-      document.getElementById('globalSummarySection').classList.remove('hidden');
-      document.getElementById('categoryPortalSection').classList.add('hidden');
-      refreshAllViews();
+      selectCategoryInstant('car');
+    }
+kForm() {
+      resetInlineForm();
+      document.getElementById('inClient').focus();
     }
 
-    function openCategoryPortal(cat) {
-      activeCategory = cat;
-      document.getElementById('globalSummarySection').classList.add('hidden');
-      document.getElementById('categoryPortalSection').classList.remove('hidden');
+    function updateCategoryButtonStyles() {
+      const dict = i18n[currentLang];
+      ['car', 'tax', 'heavy', 'bike'].forEach(c => {
+        const btn = document.getElementById(`catBtn_${c}`);
+        const titleEl = btn.querySelector('[data-i18n]');
+        const statusEl = btn.querySelector(`[data-cat-status="${c}"]`);
+        const meta = categoryMeta[c];
 
-      const meta = categoryMeta[cat];
-      document.getElementById('portalIcon').textContent = meta.icon;
-      document.getElementById('portalTitle').textContent = currentLang === 'urdu'
-        ? `${meta.urdu} پورٹل`
-        : `${meta.roman} Portal`;
-      document.getElementById('portalSubtitle').textContent = currentLang === 'urdu'
-        ? `${meta.urdu} کے آئے ہوئے پیسے، بقایا، لینا دینا اور پینڈنگ فائلز کا مکمل ریکارڈ`
-        : `${meta.roman} ke aaye hue paise, baqaya, lena dena aur pending files ka mukammal hisab`;
+        if (c === activeCategory) {
+          btn.className = `glass-card rounded-2xl p-4 sm:p-5 text-left border-2 ${meta.accent} transition-all duration-150 bg-slate-900/95`;
+          titleEl.className = "text-base sm:text-lg font-extrabold text-amber-400";
+          if (statusEl) statusEl.textContent = dict.activePortalLabel;
+        } else {
+          btn.className = "glass-card rounded-2xl p-4 sm:p-5 text-left border border-slate-700/70 transition-all duration-150 hover:border-slate-500";
+          titleEl.className = "text-base sm:text-lg font-extrabold text-white";
+          if (statusEl) statusEl.textContent = dict.clickPortalLabel;
+        }
+      });
+    }
 
-      refreshAllViews();
+    function formatRs(num) {
+      return "Rs " + Number(num || 0).toLocaleString('en-PK');
     }
 
     function updateKPIs() {
@@ -887,30 +923,110 @@
       document.getElementById('kpiCommissionVal').textContent = formatRs(totalComm);
       document.getElementById('kpiPendingVal').textContent = formatRs(totalPending);
 
+      const filesWord = currentLang === 'urdu' ? 'فائلیں' : 'Files';
       ['car', 'tax', 'heavy', 'bike'].forEach(c => {
-        document.getElementById(`badgeCount_${c}`).textContent = `${catCounts[c]} Files`;
+        document.getElementById(`badgeCount_${c}`).textContent = `${catCounts[c]} ${filesWord}`;
         document.getElementById(`cardSales_${c}`).textContent = formatRs(catSales[c]);
       });
 
-      if (activeCategory) {
-        const catDeals = deals.filter(d => d.category === activeCategory);
-        let received = 0, notReceived = 0, pendingFiles = 0, toPay = 0, cTotalSales = 0;
+      const meta = categoryMeta[activeCategory] || categoryMeta.car;
+      document.getElementById('portalIconBox').textContent = meta.icon;
+      document.getElementById('portalTitle').textContent = currentLang === 'urdu'
+        ? `${meta.urdu} پورٹل`
+        : `${meta.roman} Portal`;
+      document.getElementById('portalSubtitle').textContent = currentLang === 'urdu'
+        ? `${meta.urdu} کے آئے ہوئے پیسے، بقایا، لینا دینا اور نئی فائل کی تفصیلات درج کریں`
+        : `${meta.roman} ke aaye hue paise, baqaya, lena dena aur nayi file ki details darj karein`;
 
-        catDeals.forEach(d => {
-          const rem = Math.max(0, Number(d.total) - Number(d.received));
-          received += Number(d.received);
-          notReceived += rem;
-          if (rem > 0) pendingFiles++;
-          toPay += Number(d.payable || 0);
-          cTotalSales += Number(d.total);
-        });
+      const catDeals = deals.filter(d => d.category === activeCategory);
+      let received = 0, notReceived = 0, pendingFiles = 0, toPay = 0, cTotalSales = 0;
 
-        document.getElementById('catStatReceived').textContent = formatRs(received);
-        document.getElementById('catStatNotReceived').textContent = formatRs(notReceived);
-        document.getElementById('catStatPendingFiles').textContent = pendingFiles;
-        document.getElementById('catStatToReceive').textContent = formatRs(notReceived);
-        document.getElementById('catStatToPay').textContent = formatRs(toPay);
-        document.getElementById('catStatTotalSales').textContent = formatRs(cTotalSales);
+      catDeals.forEach(d => {
+        const rem = Math.max(0, Number(d.total) - Number(d.received));
+        received += Number(d.received);
+        notReceived += rem;
+        if (rem > 0) pendingFiles++;
+        toPay += Number(d.payable || 0);
+        cTotalSales += Number(d.total);
+      });
+
+      document.getElementById('catStatReceived').textContent = formatRs(received);
+      document.getElementById('catStatNotReceived').textContent = formatRs(notReceived);
+      document.getElementById('catStatPendingFiles').textContent = pendingFiles;
+      document.getElementById('catStatToReceive').textContent = formatRs(notReceived);
+      document.getElementById('catStatToPay').textContent = formatRs(toPay);
+      document.getElementById('catStatTotalSales').textContent = formatRs(cTotalSales);
+    }
+
+    function previewLiveBalance() {
+      const total = Number(document.getElementById('inTotal').value) || 0;
+      const rec = Number(document.getElementById('inReceived').value) || 0;
+      const baqi = Math.max(0, total - rec);
+      document.getElementById('liveBaqiCalc').textContent = formatRs(baqi);
+    }
+
+    function resetInlineForm() {
+      document.getElementById('inlineDealForm').reset();
+      document.getElementById('editDealId').value = '';
+      document.getElementById('inDate').value = todayStr;
+      document.getElementById('cancelEditInlineBtn').classList.add('hidden');
+      previewLiveBalance();
+    }
+
+    function saveInlineDeal(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('editDealId').value;
+      const payload = {
+        id: idVal ? Number(idVal) : Date.now(),
+        category: activeCategory,
+        date: document.getElementById('inDate').value,
+        client: document.getElementById('inClient').value.trim(),
+        phone: document.getElementById('inPhone').value.trim(),
+        vehicle: document.getElementById('inVehicle').value.trim(),
+        total: Number(document.getElementById('inTotal').value) || 0,
+        received: Number(document.getElementById('inReceived').value) || 0,
+        commission: Number(document.getElementById('inCommission').value) || 0,
+        payable: Number(document.getElementById('inPayable').value) || 0,
+        notes: document.getElementById('inNotes').value.trim()
+      };
+
+      if (idVal) {
+        const idx = deals.findIndex(item => item.id === Number(idVal));
+        if (idx > -1) deals[idx] = payload;
+      } else {
+        deals.unshift(payload);
+      }
+
+      saveDealsToStorage();
+      resetInlineForm();
+      refreshAllViews();
+    }
+
+    function editDeal(id) {
+      const d = deals.find(item => item.id === id);
+      if (!d) return;
+      activeCategory = d.category;
+      document.getElementById('editDealId').value = d.id;
+      document.getElementById('inDate').value = d.date;
+      document.getElementById('inClient').value = d.client;
+      document.getElementById('inPhone').value = d.phone || '';
+      document.getElementById('inVehicle').value = d.vehicle;
+      document.getElementById('inTotal').value = d.total;
+      document.getElementById('inReceived').value = d.received;
+      document.getElementById('inCommission').value = d.commission;
+      document.getElementById('inPayable').value = d.payable || 0;
+      document.getElementById('inNotes').value = d.notes || '';
+      document.getElementById('cancelEditInlineBtn').classList.remove('hidden');
+      previewLiveBalance();
+      refreshAllViews();
+      document.getElementById('inlineEntryBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function deleteDeal(id) {
+      if (confirm(currentLang === 'urdu' ? "کیا آپ واقعی یہ ریکارڈ حذف کرنا چاہتے ہیں؟" : "Kya aap waqai yeh record delete karna chahte hain?")) {
+        deals = deals.filter(d => d.id !== id);
+        saveDealsToStorage();
+        refreshAllViews();
       }
     }
 
@@ -919,8 +1035,8 @@
       const dateFilter = document.getElementById('dateFilterInput').value;
       const statusFilter = document.getElementById('statusFilterInput').value;
 
-      let filtered = deals.filter(d => {
-        if (activeCategory && d.category !== activeCategory) return false;
+      const filtered = deals.filter(d => {
+        if (d.category !== activeCategory) return false;
         if (dateFilter && d.date !== dateFilter) return false;
         const rem = Math.max(0, Number(d.total) - Number(d.received));
         if (statusFilter === 'pending' && rem <= 0) return false;
@@ -944,11 +1060,12 @@
       }
       emptyBox.classList.add('hidden');
 
+      const denaText = currentLang === 'urdu' ? 'دینا:' : 'Dena:';
+      const commText = currentLang === 'urdu' ? 'کمیشن:' : 'Comm:';
+      const clearText = currentLang === 'urdu' ? 'کلیئر ✓' : 'Clear ✓';
+
       filtered.forEach(d => {
         const rem = Math.max(0, Number(d.total) - Number(d.received));
-        const meta = categoryMeta[d.category] || categoryMeta.car;
-        const catLabel = currentLang === 'urdu' ? meta.urdu : meta.roman;
-
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-800/50 transition";
         tr.innerHTML = `
@@ -958,27 +1075,22 @@
             <div class="text-xs text-amber-400">${d.vehicle} <span class="text-slate-400">(${d.phone || '-'})</span></div>
             ${d.notes ? `<div class="text-[11px] text-slate-400 mt-0.5">${d.notes}</div>` : ''}
           </td>
-          <td class="py-3.5 px-4 whitespace-nowrap">
-            <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold">
-              ${meta.icon} ${catLabel}
-            </span>
-          </td>
           <td class="py-3.5 px-4 whitespace-nowrap font-bold text-slate-200">${formatRs(d.total)}</td>
           <td class="py-3.5 px-4 whitespace-nowrap font-bold text-emerald-400">${formatRs(d.received)}</td>
           <td class="py-3.5 px-4 whitespace-nowrap">
             ${rem > 0
               ? `<span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 font-bold text-xs">${formatRs(rem)}</span>`
-              : `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-xs">Clear ✓</span>`
+              : `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-xs">${clearText}</span>`
             }
           </td>
           <td class="py-3.5 px-4 whitespace-nowrap text-xs">
-            <div class="text-orange-400 font-semibold">Dena: ${formatRs(d.payable || 0)}</div>
-            <div class="text-purple-400">Comm: ${formatRs(d.commission || 0)}</div>
+            <div class="text-orange-400 font-semibold">${denaText} ${formatRs(d.payable || 0)}</div>
+            <div class="text-purple-400">${commText} ${formatRs(d.commission || 0)}</div>
           </td>
           <td class="py-3.5 px-4 whitespace-nowrap text-right space-x-1">
-            <button onclick="viewReceipt(${d.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300" title="Slip / History">🧾</button>
-            <button onclick="editDeal(${d.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-amber-300" title="Edit / Payment Update">✏️</button>
-            <button onclick="deleteDeal(${d.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/50 text-xs text-rose-400" title="Delete">🗑️</button>
+            <button type="button" onclick="viewReceipt(${d.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300" title="Slip / History">🧾</button>
+            <button type="button" onclick="editDeal(${d.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-amber-300" title="Edit / Payment Update">✏️</button>
+            <button type="button" onclick="deleteDeal(${d.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/50 text-xs text-rose-400" title="Delete">🗑️</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -990,75 +1102,6 @@
       document.getElementById('dateFilterInput').value = '';
       document.getElementById('statusFilterInput').value = 'all';
       renderRecords();
-    }
-
-    // ================= DEAL CRUD & RECEIPT =================
-    function openNewDealModal() {
-      document.getElementById('dealForm').reset();
-      document.getElementById('dealId').value = '';
-      document.getElementById('dealDate').value = todayStr;
-      if (activeCategory) {
-        document.getElementById('dealCategory').value = activeCategory;
-      }
-      document.getElementById('dealModal').classList.remove('hidden');
-    }
-
-    function closeDealModal() {
-      document.getElementById('dealModal').classList.add('hidden');
-    }
-
-    function editDeal(id) {
-      const d = deals.find(item => item.id === id);
-      if (!d) return;
-      document.getElementById('dealId').value = d.id;
-      document.getElementById('dealCategory').value = d.category;
-      document.getElementById('dealDate').value = d.date;
-      document.getElementById('dealClientName').value = d.client;
-      document.getElementById('dealPhone').value = d.phone || '';
-      document.getElementById('dealVehicle').value = d.vehicle;
-      document.getElementById('dealTotal').value = d.total;
-      document.getElementById('dealReceived').value = d.received;
-      document.getElementById('dealCommission').value = d.commission;
-      document.getElementById('dealPayable').value = d.payable || 0;
-      document.getElementById('dealNotes').value = d.notes || '';
-      document.getElementById('dealModal').classList.remove('hidden');
-    }
-
-    function saveDeal(e) {
-      e.preventDefault();
-      const idVal = document.getElementById('dealId').value;
-      const payload = {
-        id: idVal ? Number(idVal) : Date.now(),
-        category: document.getElementById('dealCategory').value,
-        date: document.getElementById('dealDate').value,
-        client: document.getElementById('dealClientName').value.trim(),
-        phone: document.getElementById('dealPhone').value.trim(),
-        vehicle: document.getElementById('dealVehicle').value.trim(),
-        total: Number(document.getElementById('dealTotal').value) || 0,
-        received: Number(document.getElementById('dealReceived').value) || 0,
-        commission: Number(document.getElementById('dealCommission').value) || 0,
-        payable: Number(document.getElementById('dealPayable').value) || 0,
-        notes: document.getElementById('dealNotes').value.trim()
-      };
-
-      if (idVal) {
-        const idx = deals.findIndex(item => item.id === Number(idVal));
-        if (idx > -1) deals[idx] = payload;
-      } else {
-        deals.unshift(payload);
-      }
-
-      saveDealsToStorage();
-      closeDealModal();
-      refreshAllViews();
-    }
-
-    function deleteDeal(id) {
-      if (confirm(currentLang === 'urdu' ? "کیا آپ واقعی یہ ریکارڈ حذف کرنا چاہتے ہیں؟" : "Kya aap waqai yeh record delete karna chahte hain?")) {
-        deals = deals.filter(d => d.id !== id);
-        saveDealsToStorage();
-        refreshAllViews();
-      }
     }
 
     function viewReceipt(id) {
@@ -1084,18 +1127,13 @@
     }
 
     function refreshAllViews() {
+      updateCategoryButtonStyles();
       updateKPIs();
       renderRecords();
-      if (activeCategory) {
-        const meta = categoryMeta[activeCategory];
-        document.getElementById('portalTitle').textContent = currentLang === 'urdu'
-          ? `${meta.urdu} پورٹل`
-          : `${meta.roman} Portal`;
-      }
     }
 
     // ================= INIT =================
-    document.getElementById('todayDateBadge').textContent = `Today: ${todayStr}`;
+    document.getElementById('inDate').value = todayStr;
     setLanguage(currentLang);
     updateTimerTick();
     setInterval(updateTimerTick, 1000);
